@@ -1,5 +1,6 @@
 package com.kaktus.nothingbook.ui.i18n
 
+import com.kaktus.nothingbook.data.AiProvider
 import com.kaktus.nothingbook.data.AppLanguage
 
 data class AppStrings(
@@ -61,7 +62,33 @@ data class AppStrings(
     val charsUnit: String,
     val checklistTool: String,
     val bulletTool: String,
-    val savedAuto: String
+    val savedAuto: String,
+    val aiSectionTitle: String,
+    val aiConnected: String,
+    val aiNotConfigured: String,
+    val aiProviderLabel: String,
+    val aiApiKeyLabel: String,
+    val aiModelLabel: String,
+    val aiCustomUrlLabel: String,
+    val aiTestKeyButton: String,
+    val aiTestingLabel: String,
+    val aiTestOk: String,
+    val aiGuideTitle: String,
+    val aiOpenSite: String,
+    val aiToolLabel: String,
+    val aiSheetTitle: String,
+    val aiNeedKeyMessage: String,
+    val aiGoToSettings: String,
+    val aiActionImprove: String,
+    val aiActionSummarize: String,
+    val aiActionChecklist: String,
+    val aiActionContinue: String,
+    val aiCustomPromptPlaceholder: String,
+    val aiSendPrompt: String,
+    val aiGenerating: String,
+    val aiAppendResult: String,
+    val aiReplaceResult: String,
+    val aiCancel: String
 )
 
 private val RuStrings = AppStrings(
@@ -115,7 +142,7 @@ private val RuStrings = AppStrings(
     exportSuccess = "Резервная копия сохранена",
     importSuccess = "Импортировано заметок:",
     importError = "Ошибка чтения JSON-файла",
-    aboutTitle = "NOTHING BOOK // VER 1.0",
+    aboutTitle = "NOTHING BOOK // VER 1.1",
     aboutSubtitle = "100% оффлайн • SQLite • Без Google-сервисов",
     sheetWord = "ЛИСТ",
     ofWord = "/",
@@ -123,7 +150,33 @@ private val RuStrings = AppStrings(
     charsUnit = "ЗНК",
     checklistTool = "Чекбокс",
     bulletTool = "Список",
-    savedAuto = "АВТОСОХР."
+    savedAuto = "АВТОСОХР.",
+    aiSectionTitle = "ИИ ПОМОЩНИК (API)",
+    aiConnected = "КЛЮЧ ЗАДАН",
+    aiNotConfigured = "НЕТ КЛЮЧА",
+    aiProviderLabel = "Провайдер",
+    aiApiKeyLabel = "API-ключ",
+    aiModelLabel = "Модель",
+    aiCustomUrlLabel = "URL эндпоинта (OpenAI-compatible)",
+    aiTestKeyButton = "Проверить ключ",
+    aiTestingLabel = "Проверка...",
+    aiTestOk = "Подключено",
+    aiGuideTitle = "МИНИ-ГАЙД: КАК ВЗЯТЬ КЛЮЧ",
+    aiOpenSite = "Открыть сайт",
+    aiToolLabel = "AI",
+    aiSheetTitle = "ИИ ПОМОЩНИК",
+    aiNeedKeyMessage = "Чтобы пользоваться ИИ прямо в заметке, выбери провайдера и вставь API-ключ в Настройках.",
+    aiGoToSettings = "Открыть Настройки",
+    aiActionImprove = "Причесать текст",
+    aiActionSummarize = "Краткий итог",
+    aiActionChecklist = "В чеклист",
+    aiActionContinue = "Продолжить",
+    aiCustomPromptPlaceholder = "Свой запрос (например: переведи на английский)...",
+    aiSendPrompt = "Запустить",
+    aiGenerating = "ГЕНЕРАЦИЯ...",
+    aiAppendResult = "Добавить вниз",
+    aiReplaceResult = "Заменить текст",
+    aiCancel = "Отмена"
 )
 
 private val EnStrings = AppStrings(
@@ -177,7 +230,7 @@ private val EnStrings = AppStrings(
     exportSuccess = "Backup saved",
     importSuccess = "Imported notes:",
     importError = "Invalid backup JSON file",
-    aboutTitle = "NOTHING BOOK // VER 1.0",
+    aboutTitle = "NOTHING BOOK // VER 1.1",
     aboutSubtitle = "100% Offline • Local SQLite • Zero Google Bloat",
     sheetWord = "SHEET",
     ofWord = "/",
@@ -185,10 +238,79 @@ private val EnStrings = AppStrings(
     charsUnit = "CHR",
     checklistTool = "Checklist",
     bulletTool = "Bullet",
-    savedAuto = "AUTO-SAVED"
+    savedAuto = "AUTO-SAVED",
+    aiSectionTitle = "AI ASSISTANT (API)",
+    aiConnected = "KEY SAVED",
+    aiNotConfigured = "NO KEY",
+    aiProviderLabel = "Provider",
+    aiApiKeyLabel = "API Key",
+    aiModelLabel = "Model",
+    aiCustomUrlLabel = "Endpoint URL (OpenAI-compatible)",
+    aiTestKeyButton = "Test Key",
+    aiTestingLabel = "Testing...",
+    aiTestOk = "Connected",
+    aiGuideTitle = "MINI-GUIDE: HOW TO GET A KEY",
+    aiOpenSite = "Open website",
+    aiToolLabel = "AI",
+    aiSheetTitle = "AI ASSISTANT",
+    aiNeedKeyMessage = "To use AI inside notes, pick a provider and paste your API key in Settings.",
+    aiGoToSettings = "Open Settings",
+    aiActionImprove = "Polish text",
+    aiActionSummarize = "Summarize",
+    aiActionChecklist = "To checklist",
+    aiActionContinue = "Continue",
+    aiCustomPromptPlaceholder = "Custom prompt (e.g. translate to English)...",
+    aiSendPrompt = "Run",
+    aiGenerating = "GENERATING...",
+    aiAppendResult = "Append",
+    aiReplaceResult = "Replace text",
+    aiCancel = "Cancel"
 )
 
 fun stringsFor(language: AppLanguage): AppStrings = when (language) {
     AppLanguage.RU -> RuStrings
     AppLanguage.EN -> EnStrings
+}
+
+fun aiMiniGuideFor(provider: AiProvider, language: AppLanguage): String = when (language) {
+    AppLanguage.RU -> when (provider) {
+        AiProvider.GEMINI ->
+            "1. Зайди на сайт Google AI Studio (aistudio.google.com) и войди в аккаунт.\n" +
+            "2. Нажми «Get API key» → «Create API key».\n" +
+            "3. Скопируй ключ и вставь в поле выше — всё!"
+        AiProvider.GROQ ->
+            "1. Зайди на console.groq.com и войди (есть бесплатный лимит).\n" +
+            "2. Открой вкладку «API Keys» → «Create API Key».\n" +
+            "3. Скопируй ключ (gsk_...) и вставь сюда — всё!"
+        AiProvider.OPENAI ->
+            "1. Зайди на platform.openai.com и авторизуйся.\n" +
+            "2. Открой «API keys» → «Create new secret key».\n" +
+            "3. Скопируй ключ (sk-...) и вставь в поле выше — всё!"
+        AiProvider.OPENROUTER ->
+            "1. Зайди на openrouter.ai и войди в аккаунт.\n" +
+            "2. Открой меню «Keys» → «Create Key».\n" +
+            "3. Скопируй ключ (sk-or-...) и вставь сюда — всё!"
+        AiProvider.CUSTOM ->
+            "Введи полный URL эндпоинта формата /v1/chat/completions, название модели и API-ключ (подойдёт DeepSeek, локальный Ollama или любой OpenAI-совместимый прокси)."
+    }
+    AppLanguage.EN -> when (provider) {
+        AiProvider.GEMINI ->
+            "1. Go to Google AI Studio (aistudio.google.com) and sign in.\n" +
+            "2. Click «Get API key» → «Create API key».\n" +
+            "3. Copy the key and paste it above — done!"
+        AiProvider.GROQ ->
+            "1. Open console.groq.com and sign in (has a fast free tier).\n" +
+            "2. Go to «API Keys» → «Create API Key».\n" +
+            "3. Copy the key (gsk_...) and paste it above — done!"
+        AiProvider.OPENAI ->
+            "1. Open platform.openai.com and sign in.\n" +
+            "2. Go to «API keys» → «Create new secret key».\n" +
+            "3. Copy the key (sk-...) and paste it above — done!"
+        AiProvider.OPENROUTER ->
+            "1. Open openrouter.ai and sign in.\n" +
+            "2. Go to «Keys» → «Create Key».\n" +
+            "3. Copy the key (sk-or-...) and paste it above — done!"
+        AiProvider.CUSTOM ->
+            "Enter a full OpenAI-compatible /v1/chat/completions URL, model name, and API key (works with DeepSeek, local Ollama, or custom proxies)."
+    }
 }

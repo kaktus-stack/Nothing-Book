@@ -154,6 +154,9 @@ fun NothingBookRoot(
                                     recentlyDeleted = target
                                 }
                             },
+                            onOpenSettings = {
+                                route = ScreenRoute.Settings
+                            },
                             onBack = {
                                 route = ScreenRoute.Home
                             }
@@ -170,6 +173,10 @@ fun NothingBookRoot(
                             onUpdateTextScale = settingsRepository::updateTextScale,
                             onUpdateHaptics = settingsRepository::updateHaptics,
                             onUpdateLanguage = settingsRepository::updateLanguage,
+                            onUpdateAiProvider = settingsRepository::updateAiProvider,
+                            onUpdateAiApiKey = settingsRepository::updateAiApiKey,
+                            onUpdateAiModel = settingsRepository::updateAiModel,
+                            onUpdateAiCustomUrl = settingsRepository::updateAiCustomUrl,
                             onExportJson = { noteRepository.exportJson() },
                             onImportNotes = { imported ->
                                 scope.launch {

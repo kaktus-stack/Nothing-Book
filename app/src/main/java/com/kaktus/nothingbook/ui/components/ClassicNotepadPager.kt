@@ -56,6 +56,7 @@ import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.zIndex
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -129,27 +130,27 @@ fun ClassicNotepadPager(
                 .fillMaxWidth()
                 .padding(horizontal = 14.dp, vertical = 6.dp)
         ) {
-            // Underlying stacked pad backing sheets for tactile physical depth
+            // Underlying stacked pad backing sheets (inset below top cutout holes so holes show dot-grid cleanly)
             if (notes.size > 1) {
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(start = 10.dp, end = 10.dp, top = 12.dp)
+                        .padding(start = 10.dp, end = 10.dp, top = 54.dp)
                         .offset(y = 10.dp)
                         .clip(RoundedCornerShape(18.dp))
-                        .background(colors.surface.copy(alpha = 0.55f))
-                        .border(1.dp, colors.border.copy(alpha = 0.6f), RoundedCornerShape(18.dp))
+                        .background(colors.surface)
+                        .border(1.dp, colors.border, RoundedCornerShape(18.dp))
                 )
             }
             if (notes.size > 2) {
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(start = 6.dp, end = 6.dp, top = 6.dp)
+                        .padding(start = 6.dp, end = 6.dp, top = 50.dp)
                         .offset(y = 5.dp)
                         .clip(RoundedCornerShape(18.dp))
-                        .background(colors.surface.copy(alpha = 0.78f))
-                        .border(1.dp, colors.border.copy(alpha = 0.8f), RoundedCornerShape(18.dp))
+                        .background(colors.surfaceElevated)
+                        .border(1.dp, colors.border, RoundedCornerShape(18.dp))
                 )
             }
 
@@ -161,6 +162,7 @@ fun ClassicNotepadPager(
                 key = { idx -> notes[idx].id }
             ) { page ->
                 val pageOffset = (pagerState.currentPage - page) + pagerState.currentPageOffsetFraction
+                val absOffset = pageOffset.absoluteValue
                 val note = notes[page]
 
                 val enterBounce = remember(note.id) { Animatable(0.96f) }
@@ -174,32 +176,43 @@ fun ClassicNotepadPager(
                     )
                 }
 
+                // Keep active/outgoing page strictly above underlying pages; hide inactive resting pages
+                // so cutout holes reveal the dot-grid cleanly and zero text ever overlaps.
+                val layerZ = if (pageOffset >= 0f) 20f - pageOffset else 10f + pageOffset
+
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
+                        .zIndex(layerZ)
                         .graphicsLayer {
                             cameraDistance = 16f * density
-                            val absOffset = pageOffset.absoluteValue.coerceIn(0f, 1.4f)
+                            val clampedAbs = absOffset.coerceIn(0f, 1.4f)
 
-                            if (pageOffset >= 0f) {
-                                // Current or outgoing page flipping left off the top of the pad
-                                transformOrigin = TransformOrigin(0.06f, 0.35f)
-                                rotationY = -pageOffset * 68f
-                                rotationZ = -pageOffset * 4.5f
-                                translationX = -pageOffset * size.width * 0.12f
-                                alpha = (1f - absOffset * 0.55f).coerceIn(0f, 1f)
+                            if (absOffset >= 0.995f) {
+                                alpha = 0f
+                            } else if (pageOffset >= 0f) {
+                                // Current or outgoing page flipping left off the top of the pad (solid opaque)
+                                transformOrigin = TransformOrigin(0.05f, 0.38f)
+                                rotationY = -pageOffset * 72f
+                                rotationZ = -pageOffset * 4f
+                                translationX = -pageOffset * size.width * 0.22f
+                                alpha = if (pageOffset < 0.72f) {
+                                    1f
+                                } else {
+                                    ((1f - pageOffset) / 0.28f).coerceIn(0f, 1f)
+                                }
                                 val s = enterBounce.value
                                 scaleX = s
                                 scaleY = s
                             } else {
-                                // Next page waiting underneath the turning sheet
+                                // Next page waiting underneath the turning sheet (100% solid opaque)
                                 transformOrigin = TransformOrigin.Center
-                                translationX = pageOffset * size.width * 0.92f
-                                val stackScale = (1f - absOffset * 0.065f).coerceIn(0.9f, 1f) * enterBounce.value
+                                translationX = pageOffset * size.width
+                                val stackScale = (1f - clampedAbs * 0.055f).coerceIn(0.92f, 1f) * enterBounce.value
                                 scaleX = stackScale
                                 scaleY = stackScale
-                                translationY = absOffset * 12.dp.toPx()
-                                alpha = (1f - absOffset * 0.35f).coerceIn(0.55f, 1f)
+                                translationY = clampedAbs * 10.dp.toPx()
+                                alpha = 1f
                             }
                         }
                 ) {
